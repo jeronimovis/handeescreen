@@ -4,6 +4,7 @@ chrome.action.onClicked.addListener(async tab=>{
   try{
     const [r]=await chrome.scripting.executeScript({target,func:()=>globalThis.Handee?(Handee.toggle(),true):false});
     if(!r.result)await chrome.scripting.executeScript({target,files:['link.js','handee.js']});
+    chrome.action.setBadgeText({tabId:tab.id,text:''});chrome.action.setTitle({tabId:tab.id,title:'HandeeScreen'}); /* takes away the ✕ of an earlier try */
   }catch(e){ /* the browser's own pages don't allow it */
     chrome.action.setBadgeText({tabId:tab.id,text:'✕'});
     chrome.action.setTitle({tabId:tab.id,title:'HandeeScreen can’t work on this page: '+e.message});

@@ -1,0 +1,4 @@
+# what source/build.py makes and downloads
+source/out/
+source/cache/
+__pycache__/

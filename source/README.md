@@ -18,8 +18,8 @@ python3 build.py             the extension, in ../download, and the copy of hand
 python3 build.py --windows   the Windows program too, in out/HandeeScreen-Windows.zip
 ```
 
-It needs Python with Playwright and Chromium. The Windows program also needs Node, 7z, ImageMagick and internet, and it can be built on Linux.
+It needs Python with Playwright and Chromium. The Windows program also needs Node, curl, 7z, ImageMagick and internet, and it can be built on Linux.
 
-Before a new version, change the number in `manifest.json`, `package.json` and `brand.mjs`.
+Before a new version, change the number in `manifest.json` and `package.json`.
 
 The Windows program includes [Electron](https://www.electronjs.org/) and [Koffi](https://koffi.dev/), both under the MIT licence.

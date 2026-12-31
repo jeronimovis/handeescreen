@@ -36,29 +36,30 @@ near=(p,r,m)=>r&&r.width&&p[0]>r.left-m&&p[0]<r.right+m&&p[1]>r.top-m&&p[1]<r.bo
 function finish(t){
   if(t.classList.contains('done'))return;t.classList.add('done');
   const n=tasks.filter(x=>x.classList.contains('done')).length;all('[data-count]').forEach(c=>c.textContent=n+' of '+tasks.length+' done');
-  dispatchEvent(new CustomEvent('task',{detail:t}));if(n===tasks.length){over=true;say('All done. That’s how it works on a call, too.')}
+  if(n===tasks.length){over=true;say('All done. That’s how it works on a call, too.')}
 }
 const covers=(r,xs,y)=>r&&y>r.top-14&&y<r.bottom+14&&Math.min(...xs)<r.left+r.width*.25&&Math.max(...xs)>r.right-r.width*.25;
+const WITH={mark:/marker/,fix:/fix/,arrow:/arrow/,circle:/box|oval|pen/}; /* the tools that count for each task */
 function check(l){
   const xs=l.map(p=>p[0]),ys=l.map(p=>p[1]),y=ys.reduce((a,b)=>a+b)/ys.length,a=l[0],z=l[l.length-1];
-  for(const t of tasks){if(t.classList.contains('done')||t.closest('[hidden]'))continue;const k=t.dataset.task,g=t.dataset.goal;
+  for(const t of tasks){if(t.classList.contains('done')||t.closest('[hidden]'))continue;const k=t.dataset.task,g=t.dataset.goal;if(!WITH[k].test(tool))continue;
     if(k==='mark'&&covers(box(g),xs,y))finish(t);
-    else if(k==='fix')t.crossed=covers(box(g),xs,y)||t.crossed;
+    else if(k==='fix')t.crossed=covers(box(g),xs,y);
     else if(k==='arrow'){const f=box(t.dataset.from),o=box(g);if(near(a,f,34)&&near(z,o,34)||near(z,f,34)&&near(a,o,34))finish(t)}
     else if(k==='circle'){const r=box(g);if(r){const w=Math.max(...xs)-Math.min(...xs),h=Math.max(...ys)-Math.min(...ys),cx=r.left+r.width/2,cy=r.top+r.height/2;if(Math.min(...xs)<cx&&Math.max(...xs)>cx&&Math.min(...ys)<cy&&Math.max(...ys)>cy&&w>r.width*.55&&w<r.width*2.6+60&&h>r.height*.4)finish(t)}}
   }
 }
 addEventListener('pointerdown',e=>{
-  if(!on()||e.composedPath().some(n=>n.id==='ui'))return;
+  if(!on()||e.button||e.composedPath().some(n=>n.id==='ui'||n.id==='curtain'))return;
   if(e.target.closest&&e.target.closest('#handeescreen')&&e.composedPath()[0].id==='cap'){ /* with the pen in hand, the buttons that give you another tool can still be pressed */
-    const b=document.elementsFromPoint(e.clientX,e.clientY).map(n=>n.closest('[data-take],[data-over],#theme')).find(Boolean);
+    const b=document.elementsFromPoint(e.clientX,e.clientY).map(n=>n.closest('[data-take],#theme')).find(Boolean);
     if(b){e.preventDefault();e.stopImmediatePropagation();b.click();return}
   }
-  if(tool==='point')tasks.forEach(t=>{if(t.dataset.task==='point'&&!t.closest('[hidden]')&&near([e.clientX,e.clientY],box(t.dataset.goal),16))finish(t)});
   line=/point|mouse|select|eraser/.test(tool)?null:[[e.clientX,e.clientY]];
 },true);
 addEventListener('pointermove',e=>{if(line)line.push([e.clientX,e.clientY])},true);
-addEventListener('pointerup',e=>{if(line){const l=line;line=null;if(l.length>2)check(l)}},true);
-addEventListener('input',e=>{const f=e.composedPath()[0];if(f&&f.tagName==='TEXTAREA')tasks.forEach(t=>{if(t.dataset.task==='fix'&&t.crossed&&new RegExp('\\b'+t.dataset.word+'\\b','i').test(f.value))finish(t)})},true);
+addEventListener('pointerup',e=>{if(line){const l=line;line=null;l.push([e.clientX,e.clientY]);if(Math.hypot(l[0][0]-e.clientX,l[0][1]-e.clientY)>4||l.length>3)check(l)}},true);
+addEventListener('pointercancel',()=>{line=null},true);
+addEventListener('input',e=>{const f=e.composedPath()[0];if(f&&f.tagName==='TEXTAREA'&&tool==='fix')tasks.forEach(t=>{if(t.dataset.task==='fix'&&t.crossed&&new RegExp('\\b'+t.dataset.word+'\\b','i').test(f.value))finish(t)})},true);
 window.HS={take,on,wipe(){const h=document.getElementById('handeescreen'),b=h&&h.shadowRoot.getElementById('wipe');if(b&&!b.disabled){b.click();h.shadowRoot.getElementById('toast').hidden=true}}};
 }

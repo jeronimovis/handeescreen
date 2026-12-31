@@ -63,7 +63,7 @@ table{width:100%;border-collapse:collapse;font:16px/1.2 "Segoe UI","Open Sans",A
 <script src="assets/site.js"></script>
 <script>{
 const c=document.getElementById('clock'),t=()=>c.textContent=new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});t();setInterval(t,2e4);
-document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const r=document.getElementById('reel-'+b.dataset.reel);r.scrollBy({left:b.dataset.go*(r.querySelector('li').offsetWidth+24),behavior:'smooth'})});
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>{const r=document.getElementById('reel-'+b.dataset.reel);r.scrollBy({left:b.dataset.go*(r.querySelector('li').offsetWidth+24),behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})});
 }</script>
 </body>
 </html>
