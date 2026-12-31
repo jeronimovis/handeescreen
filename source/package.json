@@ -1,0 +1,8 @@
+{
+  "name": "handeescreen",
+  "productName": "HandeeScreen",
+  "version": "1.1.0",
+  "description": "HandeeScreen",
+  "author": "Jerónimo Visñovezky",
+  "main": "main.js"
+}
